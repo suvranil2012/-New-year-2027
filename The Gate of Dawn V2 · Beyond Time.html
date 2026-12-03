@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Gate of Dawn V2 · Beyond Time</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500;700&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#f8f1e4;--dim:rgba(252,247,238,.92);--glass:rgba(4,8,24,.6);--edge:rgba(120,170,255,.28);--gold:#ffc27a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0;background:#01030a;overflow:hidden;color:var(--ink);font-family:Inter,system-ui,sans-serif}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+#fx{pointer-events:none}
+.veil{position:fixed;inset:0;pointer-events:none;-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);transition:backdrop-filter 1.5s cubic-bezier(.4,0,.2,1),-webkit-backdrop-filter 1.5s cubic-bezier(.4,0,.2,1)}
+.veil.on{-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.top{position:fixed;top:calc(env(safe-area-inset-top,0px) + 18px);left:0;right:0;text-align:center;letter-spacing:.45em;font-size:11px;text-transform:uppercase;color:#fff;text-shadow:0 1px 12px rgba(0,0,0,.9),0 0 24px rgba(0,0,0,.6);pointer-events:none}
+#year{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:clamp(60px,15vw,140px);line-height:1;letter-spacing:.08em;display:block;margin-top:10px;text-shadow:0 0 40px rgba(80,150,255,.5),0 2px 18px rgba(0,0,0,.85),0 10px 50px rgba(0,0,0,.7);transition:filter 1.5s cubic-bezier(.4,0,.2,1),opacity 1.5s cubic-bezier(.4,0,.2,1),transform 1.5s cubic-bezier(.4,0,.2,1)}
+#year.swap{filter:blur(18px);opacity:0;transform:scale(1.15)}
+#year.gold{color:#ffd9a0;text-shadow:0 0 50px rgba(255,170,80,.6),0 2px 18px rgba(0,0,0,.85)}
+.card{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 28px);transform:translateX(-50%);width:min(440px,calc(100% - 36px));box-sizing:border-box;padding:24px 26px;border-radius:26px;background:var(--glass);border:1px solid var(--edge);backdrop-filter:blur(22px) saturate(1.4);-webkit-backdrop-filter:blur(22px) saturate(1.4);box-shadow:0 30px 80px rgba(0,0,0,.6),0 0 40px rgba(60,120,255,.12),inset 0 1px 0 rgba(255,255,255,.25);text-align:center;transition:opacity 1.3s cubic-bezier(.4,0,.2,1),transform 1.3s cubic-bezier(.4,0,.2,1),filter 1.3s cubic-bezier(.4,0,.2,1)}
+.card.hide{opacity:0;transform:translateX(-50%) translateY(30px) scale(.97);filter:blur(16px);pointer-events:none}
+.tag{font-size:10px;letter-spacing:.45em;text-transform:uppercase;color:#8fb8ff;margin-bottom:10px;text-shadow:0 0 12px rgba(80,150,255,.8)}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:35px;margin:0 0 8px;letter-spacing:.02em;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.8)}
+p{margin:0 0 20px;font-weight:400;color:var(--dim);font-size:15.5px;line-height:1.55;text-shadow:0 1px 10px rgba(0,0,0,.8)}
+button,input{font:inherit;color:var(--ink)}
+button{cursor:pointer;border:1px solid rgba(255,200,130,.6);background:linear-gradient(180deg,rgba(255,200,130,.3),rgba(60,120,255,.14));padding:13px 28px;border-radius:99px;letter-spacing:.14em;text-transform:uppercase;font-size:12px;box-shadow:0 0 30px rgba(255,170,90,.3),0 0 50px rgba(60,120,255,.2);transition:transform .2s,box-shadow .2s}
+button:hover{transform:translateY(-2px);box-shadow:0 0 46px rgba(255,170,90,.55),0 0 60px rgba(60,120,255,.3)}
+form{display:flex;gap:8px}
+input{flex:1;min-width:0;background:rgba(0,0,0,.3);border:1px solid var(--edge);border-radius:99px;padding:12px 18px;outline:none;font-size:14px}
+input::placeholder{color:var(--dim);opacity:.7}
+form button{padding:12px 18px}
+.wish{position:fixed;left:50%;bottom:30%;transform:translateX(-50%);font-family:"Cormorant Garamond",Georgia,serif;font-size:26px;color:#ffe2b8;white-space:nowrap;pointer-events:none;text-shadow:0 0 18px #ffa84d,0 0 50px #3a7bff;animation:rise 7s ease-out forwards}
+@keyframes rise{0%{opacity:0;transform:translate(-50%,40px) scale(.8);filter:blur(6px)}15%{opacity:1;filter:blur(0)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),-46vh) scale(1.2);filter:blur(5px)}}
+.hint{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 6px);width:100%;text-align:center;font-size:10px;letter-spacing:.3em;color:#fff;text-shadow:0 1px 8px rgba(0,0,0,.9);opacity:.7;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="veil" id="veil"></div>
+<canvas id="fx"></canvas>
+<div class="top">The Gate of Dawn · Beyond Time<span id="year">2026</span></div>
+
+<div class="card" id="start">
+  <div class="tag">V2 · Beyond Time</div>
+  <h1>Step through the light.</h1>
+  <p>The old year is a quiet shore. Open the gate and let 2027 begin.</p>
+  <button id="go">Open the Gate</button>
+</div>
+<div class="card hide" id="wishCard">
+  <h1>Happy New Year 2027.</h1>
+  <p>Whisper one hope into the light. Tap anywhere to launch a firework.</p>
+  <form id="f"><input id="w" maxlength="40" placeholder="My hope for this year…" autocomplete="off"><button>Release</button></form>
+</div>
+<div class="hint">Move to look around · tap to ripple</div>
+
+<script>
+const cv=document.getElementById('c'),gl=cv.getContext('webgl',{antialias:false});
+const VS='attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
+const FS=`precision highp float;
+uniform vec2 uRes,uM;uniform float uT,uD,uP,uF;
+vec3 SD;
+const vec3 EB=vec3(.15,.5,1.),GD=vec3(1.,.74,.3);
+float hash(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
+ return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+float H(vec2 p){
+ float h=.07*sin(p.x*1.2+uT*1.1)+.05*sin(p.y*1.6-uT*1.3+p.x*.5)+.035*noise(p*3.+uT*.4);
+ float r=length(p-vec2(0.,-8.));
+ h+=.16*sin(r*4.)*exp(-pow(r-uP*4.,2.)*.12)*exp(-uP*.3);
+ return h;}
+const vec3 GC=vec3(0.,2.3,-8.);const float GR=2.2;
+vec3 gate(vec3 ro,vec3 rd,float tmax){
+ float I=.6+uD*1.6+exp(-uP*1.2)*2.+uF*.6;
+ vec3 g=vec3(0.);float t=0.;
+ for(int i=0;i<48;i++){
+  vec3 p=ro+rd*t-GC;
+  float an=atan(p.y,p.x);
+  vec2 q=vec2(length(p.xy)-GR,p.z);
+  float d=length(q)-.1-.035*sin(an*12.+uT*2.);
+  vec3 gc=mix(EB,GD,clamp(uD*1.3-.15+.4*sin(an*2.+uT*.6),0.,1.));
+  float st=max(d*.8,.03);
+  g+=gc*I*.006*st/(.01+d*d);
+  if(d<.004){g+=gc*I*1.4;break;}
+  t+=st;if(t>tmax)break;}
+ float t0=(GC.z-ro.z)/rd.z;
+ if(t0>0.&&t0<tmax){
+  vec3 p=ro+rd*t0-GC;float r=length(p.xy);
+  if(r<GR){
+   float a=atan(p.y,p.x);
+   float n=noise(vec2(a*2.+uT*.3,r*3.-uT*.5));
+   vec3 pc=mix(vec3(.1,.25,.7),vec3(1.,.6,.25),uD);
+   g+=pc*(.06+.4*n)*(.3+uD)*(.3+smoothstep(.2,GR,r)*1.4);}}
+ return g;}
+vec3 sky(vec3 rd){
+ float y=max(rd.y,0.);
+ vec3 hz=mix(vec3(.02,.05,.15),vec3(1.,.58,.26),uD);
+ vec3 zn=mix(vec3(.003,.006,.03),vec3(.02,.07,.26),uD);
+ vec3 c=mix(hz,zn,pow(y,.45));
+ vec2 su=vec2(atan(rd.x,rd.z),asin(clamp(rd.y,-1.,1.)))*60.;
+ float h=hash(floor(su));
+ c+=step(.965,h)*smoothstep(.35,0.,length(fract(su)-.5))*(.6+.4*sin(uT*3.+h*60.))*(1.-.7*uD)*step(0.,rd.y)*vec3(.8,.9,1.);
+ float s=max(dot(rd,SD),0.);
+ c+=GD*(smoothstep(.9993,.9997,s)*5.+pow(s,80.)*.9+pow(s,6.)*.3)*(.2+uD);
+ c+=uF*.16*mix(GD,EB,y)*(1.-.5*y);
+ return c;}
+vec3 dust(vec2 uv){
+ vec3 c=vec3(0.);
+ for(int i=0;i<4;i++){
+  float s=1.+float(i)*.7;
+  vec2 p=(uv+uM*.03*s)*s*7.;p.y-=uT*.18*s;p.x+=sin(uT*.3+float(i))*.4;
+  vec2 id=floor(p),f=fract(p)-.5;float h=hash(id+float(i)*13.);
+  vec2 off=(vec2(hash(id+3.),hash(id+7.))-.5)*.6;off.x+=sin(uT+h*6.)*.12;
+  float d=length(f-off);
+  vec3 cc=h>.92?EB:GD;
+  c+=cc*.0016/(d*d+.0016)*step(.7,h)*(.5+.5*sin(uT*2.+h*20.))*(.3+uD)/s;}
+ return c;}
+void main(){
+ vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;
+ float e=smoothstep(0.,1.,uD);
+ vec3 ro=vec3(0.,1.2,3.-e*3.5);
+ vec3 ta=vec3(uM.x*1.6,1.6+e*.6+uM.y*.8,-8.);
+ vec3 f=normalize(ta-ro),r=normalize(cross(f,vec3(0.,1.,0.))),u=cross(r,f);
+ vec3 rd=normalize(f*1.4+r*uv.x+u*uv.y);
+ SD=normalize(vec3(0.,mix(-4.,5.,e),-40.)-ro);
+ vec3 col;
+ if(rd.y<-.001){
+  float t=-ro.y/rd.y;
+  for(int i=0;i<3;i++){vec3 p=ro+rd*t;t+=(p.y-H(p.xz))/(-rd.y);}
+  vec3 p=ro+rd*t;vec2 ee=vec2(.05,0.);
+  vec3 n=normalize(vec3(H(p.xz-ee.xy)-H(p.xz+ee.xy),.1,H(p.xz-ee.yx)-H(p.xz+ee.yx)));
+  vec3 rf=reflect(rd,n);rf.y=abs(rf.y);
+  float fr=.02+.98*pow(1.-max(dot(-rd,n),0.),5.);
+  vec3 rc=sky(rf)+gate(p,rf,40.);
+  vec3 deep=mix(vec3(.004,.012,.04),vec3(.015,.06,.12),uD);
+  col=mix(deep,rc,clamp(fr*1.3+.1,0.,1.));
+  col=mix(col,sky(normalize(vec3(rd.x,0.,rd.z)))*.8,1.-exp(-t*.02));
+  col+=gate(ro,rd,t);
+ }else col=sky(rd)+gate(ro,rd,60.);
+ float hy=abs(rd.y);
+ float mist=noise(vec2(rd.x/(hy+.08)*1.2+uT*.05,1./(hy+.08)*.6-uT*.03));
+ col+=mix(vec3(.05,.1,.28),vec3(.6,.36,.16),uD)*mist*exp(-hy*7.)*.55;
+ col+=dust(uv);
+ float rr=length(uv-vec2(0.,.1));
+ col+=vec3(1.,.8,.5)*exp(-pow((rr-uP*.55)*7.,2.))*exp(-uP*.9)*.6;
+ col=1.-exp(-col*1.25);
+ col=pow(col,vec3(.4545));
+ col*=1.-.55*dot(uv,uv);
+ col+=(hash(gl_FragCoord.xy+uT)-.5)*.03;
+ gl_FragColor=vec4(col,1.);}`;
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o}
+const pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pg);gl.useProgram(pg);
+const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+const al=gl.getAttribLocation(pg,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(pg,n);const uRes=U('uRes'),uT=U('uT'),uD=U('uD'),uP=U('uP'),uM=U('uM'),uF=U('uF');
+
+/* fireworks layer */
+const fx=document.getElementById('fx'),x=fx.getContext('2d');
+let W=0,H=0;
+function size(){const d=Math.min(devicePixelRatio||1,1.5);W=innerWidth;H=innerHeight;
+ cv.width=fx.width=W*d;cv.height=fx.height=H*d;gl.viewport(0,0,cv.width,cv.height);x.setTransform(d,0,0,d,0,0)}
+addEventListener('resize',size);size();
+function sprite(c){const s=document.createElement('canvas');s.width=s.height=32;const g=s.getContext('2d');
+ const r=g.createRadialGradient(16,16,0,16,16,16);r.addColorStop(0,'#fff');r.addColorStop(.25,c);r.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=r;g.fillRect(0,0,32,32);return s}
+const SP=[sprite('rgba(255,190,90,.9)'),sprite('rgba(60,140,255,.9)'),sprite('rgba(255,244,220,.9)')];
+const P=[],R=[];let F=0;
+const pick=()=>{const r=Math.random();return r<.5?0:r<.8?1:2};
+function burst(cx,cy){F=Math.min(1.3,F+.6);const n=110,k=Math.random()<.5?0:1;
+ for(let i=0;i<n;i++){const a=Math.random()*6.283,s=Math.sqrt(Math.random())*(90+Math.random()*190);
+  P.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:0,m:1.6+Math.random()*.9,c:Math.random()<.7?k:pick(),z:.6+Math.random()*.7})}}
+function textPts(){const w=Math.min(innerWidth*.92,900),fs=Math.min(w/2.5,260);
+ const c=document.createElement('canvas');c.width=w;c.height=Math.ceil(fs*1.3);const g=c.getContext('2d');
+ g.font='700 '+fs+'px "Cormorant Garamond",Georgia,serif';g.textAlign='center';g.textBaseline='middle';g.fillStyle='#fff';g.fillText('2027',w/2,c.height/2);
+ const d=g.getImageData(0,0,c.width,c.height).data,st=Math.max(3,Math.round(fs/50)),p=[];
+ for(let y=0;y<c.height;y+=st)for(let xx=0;xx<c.width;xx+=st)if(d[(y*c.width+xx)*4+3]>128)p.push([xx-w/2,y-c.height/2]);return p}
+function textBurst(cx,cy){F=1.3;
+ for(const [px,py] of textPts()){const a=Math.random()*6.283,s=Math.random()*260;
+  P.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,tx:cx+px,ty:cy+py,l:0,m:6.2,c:Math.random()<.6?0:Math.random()<.5?2:1,z:.75+Math.random()*.3,age:0})}}
+function rocket(tx,ty,fn){R.push({sx:tx+(Math.random()-.5)*120,tx,ty,t:0,fn})}
+let fin=false;
+function finale(){fin=true;const w=innerWidth,h=innerHeight;
+ setTimeout(()=>rocket(w*.22,h*.3,()=>burst(w*.22,h*.3)),200);
+ setTimeout(()=>rocket(w*.78,h*.26,()=>burst(w*.78,h*.26)),700);
+ setTimeout(()=>rocket(w/2,h*.34,()=>textBurst(w/2,h*.34)),1700);
+ setTimeout(()=>{blurPulse();const y=$('year');y.classList.add('swap');setTimeout(()=>{y.textContent='2027';y.classList.add('gold');y.classList.remove('swap')},1200)},3400);
+ setTimeout(()=>$('wishCard').classList.remove('hide'),8000);
+ setTimeout(()=>setInterval(()=>{const X=w*(.12+Math.random()*.76),Y=h*(.14+Math.random()*.3);rocket(X,Y,()=>burst(X,Y))},1100),9000)}
+function stepFx(dt){
+ x.globalCompositeOperation='destination-out';x.fillStyle='rgba(0,0,0,.22)';x.fillRect(0,0,W,H);
+ x.globalCompositeOperation='lighter';
+ for(let i=R.length-1;i>=0;i--){const r=R[i];r.t+=dt/1.1;const e=1-Math.pow(1-Math.min(r.t,1),2.2);
+  const px=r.sx+(r.tx-r.sx)*e,py=H+(r.ty-H)*e;
+  P.push({x:px,y:py,vx:(Math.random()-.5)*20,vy:30,l:0,m:.5,c:0,z:.35});
+  x.globalAlpha=1;x.drawImage(SP[2],px-8,py-8,16,16);
+  if(r.t>=1){r.fn();R.splice(i,1)}}
+ for(let i=P.length-1;i>=0;i--){const p=P[i];p.l+=dt/p.m;
+  if(p.l>=1){P.splice(i,1);continue}
+  if(p.tx!==undefined&&p.l<.78){p.age+=dt;const k=p.age>.25?1-Math.exp(-dt*4.5):0;p.vx*=Math.exp(-dt*4);p.vy*=Math.exp(-dt*4);
+   p.x+=p.vx*dt+(p.tx-p.x)*k;p.y+=p.vy*dt+(p.ty-p.y)*k}
+  else{p.vx*=Math.exp(-dt*1.6);p.vy=p.vy*Math.exp(-dt*1.6)+(p.tx!==undefined?90:120)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt}
+  const tw=.75+.25*Math.sin(p.l*40+i),a=(p.l<.7?1:(1-p.l)/.3)*tw,s=(p.tx!==undefined?11:15)*p.z;
+  x.globalAlpha=Math.max(0,a);x.drawImage(SP[p.c],p.x-s/2,p.y-s/2,s,s)}
+ x.globalAlpha=1}
+
+/* experience */
+let dawn=0,opening=false,pulseAt=-99,mx=0,my=0,sx=0,sy=0,last=performance.now();const t0=last;
+const ping=()=>{pulseAt=(performance.now()-t0)/1000};
+addEventListener('pointermove',e=>{mx=e.clientX/innerWidth*2-1;my=-(e.clientY/innerHeight*2-1)});
+cv.addEventListener('pointerdown',e=>{if(dawn>.3)ping();if(fin){rocket(e.clientX,e.clientY,()=>burst(e.clientX,e.clientY))}});
+const $=id=>document.getElementById(id);
+const veil=$('veil'),blurPulse=()=>{veil.classList.add('on');setTimeout(()=>veil.classList.remove('on'),1500)};
+$('go').onclick=()=>{blurPulse();opening=true;ping();$('start').classList.add('hide')};
+$('f').onsubmit=e=>{e.preventDefault();const v=$('w').value.trim();if(!v)return;
+ const d=document.createElement('div');d.className='wish';d.textContent=v;d.style.setProperty('--dx',(Math.random()*120-60)+'px');
+ document.body.appendChild(d);setTimeout(()=>d.remove(),7200);$('w').value='';ping();
+ const X=innerWidth/2,Y=innerHeight*.3;rocket(X,Y,()=>burst(X,Y))};
+(function loop(now){
+ const dt=Math.min((now-last)/1000,.1);last=now;
+ if(opening){dawn=Math.min(1,dawn+dt/12);if(dawn>=1&&!fin)finale()}
+ sx+=(mx-sx)*dt*2;sy+=(my-sy)*dt*2;F*=Math.exp(-dt*2.2);
+ const t=(now-t0)/1000;
+ gl.uniform2f(uRes,cv.width,cv.height);gl.uniform1f(uT,t);gl.uniform1f(uD,dawn);
+ gl.uniform1f(uP,Math.min(t-pulseAt,99));gl.uniform2f(uM,sx,sy);gl.uniform1f(uF,F);
+ gl.drawArrays(gl.TRIANGLES,0,3);stepFx(dt);requestAnimationFrame(loop)})(last);
+</script>
+</body>
+</html>
